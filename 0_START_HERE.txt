@@ -8,12 +8,13 @@ HOUSE PALS IN CLAUDE: SET-UP (about 5 minutes)
    - MY_PROMPTS.md
    - TODAY_BOARD.html
    - everything inside the "website" folder (the two home page designs, the logo and the photos)
+   If a file is refused, skip it: attach it in the chat when a prompt needs it.
 5. Start every House Pals chat inside this project. Claude will already know your
    business, your prices and how you like to work.
 
 Then, under Settings -> Connectors, connect:
    - Gmail and Google Calendar (sign in as housepalssf@gmail.com)
-   - Stripe (read-only)
+   - Stripe: Add custom connector, address https://mcp.stripe.com, choose read-only
    - QuickBooks ("Intuit QuickBooks")
    - Your website (WordPress), once the plugin is on
 
