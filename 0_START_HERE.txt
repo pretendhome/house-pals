@@ -1,0 +1,22 @@
+HOUSE PALS IN CLAUDE: SET-UP (about 5 minutes)
+
+1. Go to claude.ai and sign in with your own Claude account.
+2. Click "Projects", then "Create project". Name it: House Pals
+3. Click "Set project instructions". Open PROJECT_INSTRUCTIONS.txt from this folder,
+   copy everything in it, paste it in, and save.
+4. Under "Project knowledge", click "+" and add these files from this folder:
+   - MY_PROMPTS.md
+   - TODAY_BOARD.html
+   - everything inside the "website" folder (the two home page designs, the logo and the photos)
+5. Start every House Pals chat inside this project. Claude will already know your
+   business, your prices and how you like to work.
+
+Then, under Settings -> Connectors, connect:
+   - Gmail and Google Calendar (sign in as housepalssf@gmail.com)
+   - Stripe (read-only)
+   - QuickBooks ("Intuit QuickBooks")
+   - Your website (WordPress), once the plugin is on
+
+First test: in the House Pals project, type
+   "What are my prices for a 2-bedroom move-out?"
+Claude should answer $445 (2 beds, 1-2 baths) or $495 (2 beds, 3-4 baths).

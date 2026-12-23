@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vickie's Today Board (prototype)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b1718;--paper:#fbf7f5;--pink:#e8508a;--pink-d:#c43a71;--blush:#fdeef4;--soft:#6b6163;--line:#eadfdc;--amber:#fff3cd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif}
+header{display:flex;align-items:baseline;gap:18px;padding:22px 28px 8px;flex-wrap:wrap}
+h1{font:800 30px/1 "Bricolage Grotesque",sans-serif;margin:0;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--pink)}
+.date{color:var(--soft);font-size:16px}
+.note{margin-left:auto;font-size:13px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:16px 28px 40px}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px;display:flex;flex-direction:column;min-height:180px}
+.box.big{grid-column:span 2;grid-row:span 2;border:2px solid var(--pink)}
+.box.money{border-top:5px solid #2f8f5b}
+.box h2{font:700 17px/1.2 "Bricolage Grotesque",sans-serif;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+.box h2 span{font:500 12px/1.6 Geist,sans-serif;color:var(--soft)}
+.big h2{font-size:22px;color:var(--pink-d)}
+ul{list-style:none;margin:0;padding:0;flex:1}
+li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line)}
+li:last-child{border-bottom:0}
+li input{margin-top:4px;accent-color:var(--pink)}
+li.done label{text-decoration:line-through;color:#aaa}
+li .x{margin-left:auto;border:0;background:none;color:#ccc;cursor:pointer;font-size:14px}
+li .x:hover{color:var(--pink-d)}
+.tag{font-size:11px;background:var(--blush);color:var(--pink-d);border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.tag.red{background:#fde2e2;color:#b42318}
+form{display:flex;gap:6px;margin-top:8px}
+form input{flex:1;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:14px}
+form button{border:0;background:var(--ink);color:#fff;border-radius:8px;padding:0 10px;font-weight:600;cursor:pointer}
+.draft{background:var(--amber);font-size:13px;text-align:center;padding:7px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}.box.big{grid-column:span 2;grid-row:auto}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.box.big{grid-column:auto}}
+.pbtn{border:0;background:var(--ink);color:#fff;border-radius:8px;padding:5px 12px;font:600 13px Geist;cursor:pointer;margin-left:8px}
+@media print{@page{size:letter landscape;margin:10mm}.draft,form,.pbtn,li .x{display:none!important}body{background:#fff;font-size:12px}header{padding:0 0 6px}.grid{grid-template-columns:repeat(4,1fr)!important;gap:8px;padding:0}.box{min-height:0;padding:8px;break-inside:avoid}.box.big{grid-column:span 2!important;grid-row:span 2!important}li{padding:2px 0}}
+</style>
+</head>
+<body>
+<div class="draft">Prototype for Vickie, updated after the 17 December call. Example items from our conversations; prints on one page. Ticks and new items are kept on this computer only.</div>
+<header><h1>Today, <em>Vickie</em></h1><span class="date" id="date"></span><span class="note">Not a calendar: what needs doing, and what matters today. <a href="https://www.facebook.com/" target="_blank">Facebook</a> · <a href="https://www.instagram.com/" target="_blank">Instagram</a> · <button onclick="window.print()" class="pbtn">Print my day</button></span></header>
+<div class="grid" id="grid"></div>
+<script>
+const START = [
+ {id:'today',title:'Important today',big:true,items:[
+   ['Check where online bookings went (29 so far)','urgent'],
+   ['Refund the $185 test booking in Stripe','urgent'],
+   ['Christmas cards','this week'],
+   ['Employee handbook','deadline']]},
+ {id:'money',title:'Money in',cls:'money',sub:'jobs done, not yet billed',items:[
+   ['Move-outs this month: all billed?',''],
+   ['Send invoices for finished jobs',''],
+   ['Call about overdue payments','']]},
+ {id:'calls',title:'Calls to make',items:[
+   ['"How was your cleaning?" calls',''],
+   ['Outreach: property management companies','']]},
+ {id:'team',title:'My team',items:[
+   ['New uniforms for the girls',''],
+   ['Training so the girls can train others','']]},
+ {id:'learn',title:'Learning',sub:'The Maid Coach',items:[
+   ['Cleaning Business Fundamentals: next module','']]},
+ {id:'market',title:'Advertising and website',sub:'Facebook · Instagram',items:[
+   ['Post of the week (Claude drafts it, I post it)',''],
+   ['Send comments on the new website','']]},
+ {id:'aatb',title:'AATB',items:[['September Nile cruise: travel to arrange',''],['AATB responsibilities','']]},
+ {id:'home',title:'House work',items:[['French drains','']]}
+];
+const KEY='vickie_today_board_v2';
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||START.map(b=>({...b,items:b.items.map(([t,tag])=>({t,tag,done:false}))}));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+function render(){
+ const g=document.getElementById('grid');g.innerHTML='';
+ data.forEach((b,bi)=>{
+  const d=document.createElement('section');d.className='box'+(b.big?' big':'')+(b.cls?' '+b.cls:'');
+  d.innerHTML=`<h2>${b.title}${b.sub?`<span>${b.sub}</span>`:''}</h2><ul></ul><form><input placeholder="Add…"><button>+</button></form>`;
+  const ul=d.querySelector('ul');
+  b.items.forEach((it,ii)=>{
+   const li=document.createElement('li');if(it.done)li.className='done';
+   const tag=it.tag?`<span class="tag${it.tag==='urgent'?' red':''}">${it.tag}</span>`:'';
+   li.innerHTML=`<input type="checkbox" ${it.done?'checked':''}><label>${it.t.replace(/</g,'&lt;')}${tag}</label><button class="x" title="Remove">✕</button>`;
+   li.querySelector('input').onchange=e=>{it.done=e.target.checked;save();render()};
+   li.querySelector('.x').onclick=()=>{b.items.splice(ii,1);save();render()};
+   ul.appendChild(li);
+  });
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v){b.items.push({t:v,tag:'',done:false});save();render()}};
+  g.appendChild(d);
+ });
+}
+document.getElementById('date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+render();
+</script>
+</body>
+</html>
